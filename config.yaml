@@ -19,3 +19,12 @@ out_dir: "outputs"
 # Diretório com certificados de assinatura digital
 # Em produção: substitua signing_key.pem e signing_cert.pem por certificado ICP-Brasil
 cert_dir: "certs"
+
+# URL da Autoridade de Carimbo de Tempo RFC 3161 (opcional)
+# ITI ICP-Brasil (gratuito): http://timestamp.iti.gov.br
+# Deixe vazio para não usar TSA (não recomendado em produção)
+tsa_url: ""
+
+# URL da API do portal BR-UTM para registro automático dos manifestos
+# Deixe vazio para operar apenas localmente (sem registro remoto)
+portal_api_url: ""

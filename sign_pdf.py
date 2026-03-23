@@ -23,6 +23,7 @@ from pyhanko.sign import signers
 from pyhanko.sign import fields as sig_fields
 from pyhanko.sign.signers.pdf_signer import PdfSignatureMetadata
 from pyhanko.pdf_utils.incremental_writer import IncrementalPdfFileWriter
+from pyhanko.sign.timestamps import HTTPTimeStamper
 
 DEFAULT_CERT_DIR = Path(__file__).parent / "certs"
 
@@ -102,6 +103,7 @@ def sign_pdf(
     cert_dir: Optional[Path] = None,
     reason: str = "Assinatura digital institucional BR-UTM",
     location: str = "Brasil",
+    tsa_url: Optional[str] = None,
 ) -> str:
     """Assina digitalmente um PDF e retorna o SHA-256 do arquivo assinado.
 
@@ -118,6 +120,7 @@ def sign_pdf(
         cert_file=str(cert_path),
     )
 
+    timestamper = HTTPTimeStamper(tsa_url) if tsa_url else None
     signed_path.parent.mkdir(parents=True, exist_ok=True)
 
     with open(pdf_path, "rb") as inf:
@@ -132,6 +135,7 @@ def sign_pdf(
             w,
             signature_meta=meta,
             signer=signer,
+            timestamper=timestamper,
             new_field_spec=sig_fields.SigFieldSpec(
                 sig_field_name="AssinaturaBRUTM",
                 on_page=0,
@@ -156,6 +160,7 @@ if __name__ == "__main__":
     ap.add_argument("--output", required=True, help="PDF assinado de saída")
     ap.add_argument("--cert-dir", default=str(DEFAULT_CERT_DIR))
     ap.add_argument("--reason", default="Assinatura digital institucional BR-UTM")
+    ap.add_argument("--tsa-url", default=None, help="URL da TSA RFC 3161 para carimbo de tempo")
     args = ap.parse_args()
 
     sha = sign_pdf(
@@ -163,5 +168,6 @@ if __name__ == "__main__":
         Path(args.output),
         Path(args.cert_dir),
         args.reason,
+        tsa_url=args.tsa_url,
     )
     print(sha)

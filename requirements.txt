@@ -7,7 +7,7 @@ python-docx>=1.1.0
 Pillow>=10.0.0
 qrcode[pil]>=7.4.2
 
-# Assinatura digital PDF (PAdES)
+# Assinatura digital PDF (PAdES) e carimbo de tempo TSA
 pyhanko>=0.20.0
 pyhanko-certvalidator>=0.26.0
 
@@ -16,3 +16,6 @@ cryptography>=41.0.0
 
 # Leitura de configuração YAML
 PyYAML>=6.0
+
+# Registro no portal BR-UTM (HTTP)
+requests>=2.31.0

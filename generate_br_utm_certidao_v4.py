@@ -331,6 +331,7 @@ def build_certificate_doc(
     escopo: str,
     norma_perfil: str,
     signed_pdf_sha256_text: str,
+    execution_uuid: str = "",
 ):
     doc = Document()
     set_default_styles(doc)
@@ -366,6 +367,7 @@ def build_certificate_doc(
     doc.add_paragraph("")
 
     add_key_value_table(doc, [
+        ("UUID da execução", execution_uuid or "—"),
         ("Número da certidão", cert_number),
         ("Código público de autenticidade", public_code),
         ("USS avaliado", uss_nome),
@@ -445,6 +447,7 @@ def build_technical_report_doc(
     ambiente: str,
     escopo: str,
     norma_perfil: str,
+    execution_uuid: str = "",
 ):
     doc = Document()
     set_default_styles(doc)
@@ -474,6 +477,7 @@ def build_technical_report_doc(
 
     doc.add_paragraph("")
     add_key_value_table(doc, [
+        ("UUID da execução", execution_uuid or "—"),
         ("Número da certidão vinculada", cert_number),
         ("Código público", public_code),
         ("USS avaliado", uss_nome),
@@ -558,6 +562,7 @@ def create_dual_issue(
     certidao_numero: Optional[str],
     verification_base_url: str,
     signed_pdf_path: Optional[Path] = None,
+    execution_uuid: str = "",
 ) -> Dict[str, Any]:
     parsed = parse_robot_xml(xml_path)
     cert_number = certidao_numero or make_cert_number()
@@ -589,6 +594,7 @@ def create_dual_issue(
             escopo=escopo,
             norma_perfil=norma_perfil,
             signed_pdf_sha256_text=signed_pdf_sha256_text,
+            execution_uuid=execution_uuid,
         )
 
         build_technical_report_doc(
@@ -603,12 +609,14 @@ def create_dual_issue(
             ambiente=ambiente,
             escopo=escopo,
             norma_perfil=norma_perfil,
+            execution_uuid=execution_uuid,
         )
 
     convert_docx_to_pdf(cert_docx, cert_pdf)
     convert_docx_to_pdf(report_docx, report_pdf)
 
     result = {
+        "execution_uuid": execution_uuid,
         "certidao_numero": cert_number,
         "codigo_publico_autenticidade": public_code,
         "verification_url": verification_url,
