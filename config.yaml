@@ -1,0 +1,21 @@
+# BR-UTM v4 — Configuração padrão
+# Edite os valores abaixo para sua instalação antes de executar.
+
+# Identificação do USS avaliado
+uss_nome: "ECO-UTM USS Sandbox"
+uss_id: "USS-SANDBOX-001"
+
+# Contexto de avaliação
+ambiente: "Sandbox"
+escopo: "Planejamento de voo USS"
+norma_perfil: "ASTM F3548-21 / Planejamento de voo USS"
+
+# URL pública de verificação de certidões
+verification_base_url: "https://br-utm.gov.br/certidoes"
+
+# Diretório de saída para documentos gerados
+out_dir: "outputs"
+
+# Diretório com certificados de assinatura digital
+# Em produção: substitua signing_key.pem e signing_cert.pem por certificado ICP-Brasil
+cert_dir: "certs"

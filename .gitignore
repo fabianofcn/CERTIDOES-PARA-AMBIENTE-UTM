@@ -1,0 +1,28 @@
+# Ambiente virtual Python
+.venv/
+
+# Cache Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Certificados e chaves privadas (NUNCA subir para repositório público)
+certs/signing_key.pem
+certs/*.key
+certs/*.pfx
+certs/*.p12
+
+# Outputs gerados (arquivos de saída)
+outputs/
+
+# Arquivos de entrada com dados sensíveis
+inputs/
+
+# VS Code
+.vscode/
+
+# Arquivos de sistema
+.DS_Store
+*.swp
+*.swo
