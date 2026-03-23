@@ -8,7 +8,7 @@ import subprocess
 import sys
 import tempfile
 import xml.etree.ElementTree as ET
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -31,7 +31,7 @@ def now_br() -> str:
     return datetime.now().strftime("%d/%m/%Y %H:%M:%S")
 
 def make_cert_number(prefix: str = "BR-UTM-CERT") -> str:
-    return f"{prefix}-{datetime.utcnow().strftime('%Y%m%d-%H%M%S')}"
+    return f"{prefix}-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}"
 
 def make_public_code(cert_number: str, uss_id: str, xml_sha256: str) -> str:
     seed = f"{cert_number}|{uss_id}|{xml_sha256}"
