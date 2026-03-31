@@ -13,6 +13,9 @@ certs/*.key
 certs/*.pfx
 certs/*.p12
 
+# Demo-generated keys (created by crypto_demo.py at runtime)
+certs/demo/
+
 # Outputs gerados (arquivos de saída)
 outputs/
 
