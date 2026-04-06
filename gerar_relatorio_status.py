@@ -214,8 +214,7 @@ def build_status_report(out_docx: Path):
 
     # Data / referência
     _para(doc, f"Data de emissão: {datetime.now().strftime('%d/%m/%Y %H:%M')}   |   "
-               f"Versão: Fase 1 implementada   |   "
-               f"Referência: generate_br_utm_certidao_v4.py + gerar.py + sign_pdf.py + db_reporter.py + verifier.py",
+               f"Referência: generate_br_utm_certidao_v4.py + gerar.py + sign_pdf.py",
           size=9.0, color="666666", align="center")
     doc.add_paragraph("")
 
