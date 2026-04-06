@@ -165,6 +165,10 @@ def main() -> int:
     print(f"  Escopo:       {args.escopo}")
     print(f"  Norma/Perfil: {args.norma_perfil}")
     print(f"  Saída:        {out_dir.resolve()}")
+    if args.tsa_url:
+        print(f"  TSA (ITI):    {args.tsa_url}")
+    else:
+        print(f"  TSA:          desativado (sem carimbo de tempo)")
     print()
 
     # ── Caminhos de saída ────────────────────────────────────────
@@ -201,7 +205,8 @@ def main() -> int:
     report_signed_pdf = out_dir / f"{stem}_relatorio_tecnico_ASSINADO.pdf"
 
     if not args.sem_assinatura:
-        print("\n[ 2/4 ] Assinando digitalmente os PDFs (PAdES)...")
+        tsa_label = args.tsa_url if args.tsa_url else "não configurada"
+        print(f"\n[ 2/4 ] Assinando digitalmente os PDFs (PAdES)  —  TSA: {tsa_label}")
         cert_sha   = sign_pdf(cert_pdf, cert_signed_pdf, cert_dir,
                               reason="Certidão Oficial de Conformidade USS — BR-UTM",
                               tsa_url=args.tsa_url)

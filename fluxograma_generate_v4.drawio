@@ -1,0 +1,270 @@
+<mxfile host="app.diagrams.net" agent="GitHub Copilot - BR-UTM">
+  <diagram name="Fluxo Real - generate_br_utm_certidao_v4" id="flow-real-v4">
+    <mxGraphModel dx="1646" dy="2053" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="1900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ===== TÍTULO ===== -->
+        <mxCell id="title" parent="1" value="&lt;font style=&quot;font-size: 18px;&quot;&gt;&lt;b&gt;generate_br_utm_certidao_v4.py — Fluxo Real Implementado&lt;/b&gt;&lt;/font&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;" vertex="1">
+          <mxGeometry x="80" y="20" width="730" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- ===== LEGENDA ===== -->
+        <mxCell id="leg_bg" parent="1" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" vertex="1">
+          <mxGeometry x="730" y="80" width="230" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_title" parent="1" value="&lt;b&gt;LEGENDA&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;fontSize=11;" vertex="1">
+          <mxGeometry x="755" y="88" width="180" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="leg1" parent="1" value="Processo implementado" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;" vertex="1">
+          <mxGeometry x="755" y="118" width="180" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="leg2" parent="1" value="Dados / Artefatos intermediários" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=10;" vertex="1">
+          <mxGeometry x="755" y="153" width="180" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="leg3" parent="1" value="Input / Output final" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;" vertex="1">
+          <mxGeometry x="755" y="188" width="180" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="leg4" parent="1" value="Input do usuário (CLI)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;" vertex="1">
+          <mxGeometry x="755" y="223" width="180" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="leg5" parent="1" value="⚠ Pendente / Não implementado" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;dashed=1;fontSize=10;" vertex="1">
+          <mxGeometry x="755" y="258" width="180" height="28" as="geometry" />
+        </mxCell>
+
+        <!-- ===== BLOCO: INPUTS ===== -->
+        <mxCell id="sec_input" parent="1" value="&lt;b&gt;ENTRADAS&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontStyle=1;fontSize=11;fontColor=#23527c;" vertex="1">
+          <mxGeometry x="30" y="80" width="120" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- output.xml -->
+        <mxCell id="in_xml" parent="1" value="&lt;b&gt;output.xml&lt;/b&gt;&lt;br&gt;(Robot Framework)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1">
+          <mxGeometry x="30" y="110" width="165" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- User Inputs -->
+        <mxCell id="in_user" parent="1" value="&lt;b&gt;Inputs Usuário (CLI)&lt;/b&gt;&lt;br&gt;--uss-nome | --uss-id&lt;br&gt;--ambiente | --escopo&lt;br&gt;--norma-perfil&lt;br&gt;--verification-base-url&lt;br&gt;--certidao-numero (opt.)&lt;br&gt;--signed-pdf (opt.)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1">
+          <mxGeometry x="240" y="85" width="185" height="115" as="geometry" />
+        </mxCell>
+
+        <!-- ===== 1. parse_robot_xml ===== -->
+        <mxCell id="p_parse" parent="1" value="&lt;b&gt;parse_robot_xml()&lt;/b&gt;&lt;br&gt;Lê testes, summary, sha256, suite_name" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1">
+          <mxGeometry x="120" y="260" width="250" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="in_xml" target="p_parse" style="edgeStyle=orthogonalEdgeStyle;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="in_user" target="p_parse" style="edgeStyle=orthogonalEdgeStyle;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Dados XML -->
+        <mxCell id="d_parsed" parent="1" value="&lt;b&gt;parsed (dict)&lt;/b&gt;&lt;br&gt;tests | summary (pass/fail/skip/total)&lt;br&gt;xml_sha256 | suite_name | generator" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1">
+          <mxGeometry x="105" y="370" width="280" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="p_parse" target="d_parsed" style="edgeStyle=orthogonalEdgeStyle;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ===== FORK: make_cert_number + make_public_code ===== -->
+        <mxCell id="p_certnum" parent="1" value="&lt;b&gt;make_cert_number()&lt;/b&gt;&lt;br&gt;BR-UTM-CERT-YYYYMMDD-HHMMSS" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1">
+          <mxGeometry x="30" y="510" width="200" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="p_pubcode" parent="1" value="&lt;b&gt;make_public_code()&lt;/b&gt;&lt;br&gt;SHA-256(cert | uss_id | xml_sha)&lt;br&gt;→ BRU-XXXXXX-XXXXXX-XXXXXX" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1">
+          <mxGeometry x="260" y="510" width="200" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="d_parsed" target="p_certnum" style="edgeStyle=orthogonalEdgeStyle;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="d_parsed" target="p_pubcode" style="edgeStyle=orthogonalEdgeStyle;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- cert_number + public_code -->
+        <mxCell id="d_certnum" parent="1" value="cert_number" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1">
+          <mxGeometry x="45" y="630" width="170" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="d_pubcode" parent="1" value="public_code" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1">
+          <mxGeometry x="275" y="630" width="170" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="p_certnum" target="d_certnum">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="p_pubcode" target="d_pubcode">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ===== 2. build_verification_url ===== -->
+        <mxCell id="p_verurl" parent="1" value="&lt;b&gt;build_verification_url()&lt;/b&gt;&lt;br&gt;base_url/verificar?certidao=...&amp;codigo=..." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1">
+          <mxGeometry x="105" y="740" width="280" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="d_certnum" target="p_verurl" style="edgeStyle=orthogonalEdgeStyle;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="d_pubcode" target="p_verurl" style="edgeStyle=orthogonalEdgeStyle;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- verification_url -->
+        <mxCell id="d_verurl" parent="1" value="verification_url" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1">
+          <mxGeometry x="155" y="855" width="180" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="p_verurl" target="d_verurl">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ===== 3. Geração de Assets ===== -->
+        <mxCell id="p_logo" parent="1" value="&lt;b&gt;generate_logo_png()&lt;/b&gt;&lt;br&gt;Gera logo BR-UTM com Pillow" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1">
+          <mxGeometry x="30" y="965" width="210" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="p_qr" parent="1" value="&lt;b&gt;make_qr_png(verification_url)&lt;/b&gt;&lt;br&gt;Gera QR Code com qrcode" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1">
+          <mxGeometry x="255" y="965" width="205" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="d_verurl" target="p_logo" style="edgeStyle=orthogonalEdgeStyle;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" edge="1" parent="1" source="d_verurl" target="p_qr" style="edgeStyle=orthogonalEdgeStyle;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- logo.png + qr.png -->
+        <mxCell id="d_logo" parent="1" value="logo.png&lt;br&gt;(tempdir)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1">
+          <mxGeometry x="45" y="1080" width="130" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="d_qr" parent="1" value="qr.png&lt;br&gt;(tempdir)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1">
+          <mxGeometry x="295" y="1080" width="130" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" edge="1" parent="1" source="p_logo" target="d_logo">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e14" edge="1" parent="1" source="p_qr" target="d_qr">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ===== 4. Build Documents ===== -->
+        <mxCell id="p_cert_doc" parent="1" value="&lt;b&gt;build_certificate_doc()&lt;/b&gt;&lt;br&gt;Certidão Oficial + Selo de Resultado&lt;br&gt;+ QR Code + Tabela de Integridade" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1">
+          <mxGeometry x="15" y="1195" width="210" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="p_rep_doc" parent="1" value="&lt;b&gt;build_technical_report_doc()&lt;/b&gt;&lt;br&gt;Relatório Técnico Detalhado&lt;br&gt;+ Lista de todos os testes" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1">
+          <mxGeometry x="265" y="1195" width="210" height="65" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e15" edge="1" parent="1" source="d_logo" target="p_cert_doc" style="edgeStyle=orthogonalEdgeStyle;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e16" edge="1" parent="1" source="d_qr" target="p_cert_doc" style="edgeStyle=orthogonalEdgeStyle;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e17" edge="1" parent="1" source="d_logo" target="p_rep_doc" style="edgeStyle=orthogonalEdgeStyle;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e18" edge="1" parent="1" source="d_parsed" target="p_cert_doc" style="edgeStyle=orthogonalEdgeStyle;dashed=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="30" y="408" />
+              <mxPoint x="30" y="1195" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e19" edge="1" parent="1" source="d_parsed" target="p_rep_doc" style="edgeStyle=orthogonalEdgeStyle;dashed=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="460" y="408" />
+              <mxPoint x="460" y="1195" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- cert.docx + report.docx -->
+        <mxCell id="d_cert_docx" parent="1" value="cert.docx" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1">
+          <mxGeometry x="30" y="1325" width="180" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="d_rep_docx" parent="1" value="report.docx" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1">
+          <mxGeometry x="280" y="1325" width="180" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="e20" edge="1" parent="1" source="p_cert_doc" target="d_cert_docx">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e21" edge="1" parent="1" source="p_rep_doc" target="d_rep_docx">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ===== 5. convert_docx_to_pdf ===== -->
+        <mxCell id="p_pdf_cert" parent="1" value="&lt;b&gt;convert_docx_to_pdf()&lt;/b&gt;&lt;br&gt;LibreOffice (soffice --headless)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1">
+          <mxGeometry x="15" y="1435" width="210" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="p_pdf_rep" parent="1" value="&lt;b&gt;convert_docx_to_pdf()&lt;/b&gt;&lt;br&gt;LibreOffice (soffice --headless)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1">
+          <mxGeometry x="265" y="1435" width="210" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="e22" edge="1" parent="1" source="d_cert_docx" target="p_pdf_cert">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e23" edge="1" parent="1" source="d_rep_docx" target="p_pdf_rep">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ===== OUTPUTS ===== -->
+        <mxCell id="sec_out" parent="1" value="&lt;b&gt;SAÍDAS&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontStyle=1;fontSize=11;fontColor=#23527c;" vertex="1">
+          <mxGeometry x="30" y="1548" width="80" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- cert.pdf -->
+        <mxCell id="out_cert" parent="1" value="&lt;b&gt;cert.pdf&lt;/b&gt;&lt;br&gt;✅ Certidão Oficial" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" vertex="1">
+          <mxGeometry x="15" y="1550" width="185" height="55" as="geometry" />
+        </mxCell>
+        <!-- report.pdf -->
+        <mxCell id="out_rep" parent="1" value="&lt;b&gt;report.pdf&lt;/b&gt;&lt;br&gt;✅ Relatório Técnico" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" vertex="1">
+          <mxGeometry x="265" y="1550" width="185" height="55" as="geometry" />
+        </mxCell>
+        <!-- manifest.json -->
+        <mxCell id="out_json" parent="1" value="&lt;b&gt;manifest.json&lt;/b&gt;&lt;br&gt;(--out-json)&lt;br&gt;cert_number | public_code&lt;br&gt;resultado_final | sha256" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1">
+          <mxGeometry x="490" y="1530" width="185" height="75" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e24" edge="1" parent="1" source="p_pdf_cert" target="out_cert">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e25" edge="1" parent="1" source="p_pdf_rep" target="out_rep">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e26" edge="1" parent="1" source="out_cert" target="out_json" style="edgeStyle=orthogonalEdgeStyle;dashed=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ===== PASSOS PENDENTES (marcados a vermelho/tracejado) ===== -->
+        <mxCell id="sec_pend" parent="1" value="&lt;b&gt;PASSOS NÃO IMPLEMENTADOS (do diagrama original)&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontStyle=1;fontSize=11;fontColor=#b85450;" vertex="1">
+          <mxGeometry x="30" y="1668" width="450" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="pend_key" parent="1" value="❌ Gerar Chave&lt;br&gt;key.pem (privada) + cert.pem (pública)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;dashed=1;" vertex="1">
+          <mxGeometry x="30" y="1700" width="200" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="pend_sign" parent="1" value="❌ Criptografar / Assinar&lt;br&gt;RSA-PSS usando key.pem" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;dashed=1;" vertex="1">
+          <mxGeometry x="250" y="1700" width="200" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="pend_bd" parent="1" value="❌ BD Relatórios&lt;br&gt;Persistência em banco de dados" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;dashed=1;boundedLbl=1;backgroundOutline=1;size=10;" vertex="1">
+          <mxGeometry x="470" y="1700" width="160" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="pend_verif" parent="1" value="❌ Checar Informações (Zona UTM)&lt;br&gt;Verificar assinatura + dados" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;dashed=1;" vertex="1">
+          <mxGeometry x="30" y="1775" width="200" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="pend_dasa" parent="1" value="❌ Selecionar Area DASA&lt;br&gt;Integração com DASA API" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;dashed=1;" vertex="1">
+          <mxGeometry x="250" y="1775" width="200" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="pend_token" parent="1" value="⚠ Token Autenticação&lt;br&gt;URL + Token (parcialmente feito)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;dashed=1;" vertex="1">
+          <mxGeometry x="470" y="1775" width="165" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- ===== NOTA: "Pronto para assinatura" ===== -->
+        <mxCell id="note_sig" parent="1" value="⚠ Flag: ready_for_signature=True&lt;br&gt;Assinatura digital REAL não executada aqui.&lt;br&gt;Ver sign_pdf.py (externo)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;dashed=1;fontSize=10;" vertex="1">
+          <mxGeometry x="490" y="1640" width="220" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="e27" edge="1" parent="1" source="out_cert" target="note_sig" style="edgeStyle=orthogonalEdgeStyle;dashed=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -21,9 +21,8 @@ out_dir: "outputs"
 cert_dir: "certs"
 
 # URL da Autoridade de Carimbo de Tempo RFC 3161 (opcional)
-# ITI ICP-Brasil (gratuito): http://timestamp.iti.gov.br
-# Deixe vazio para não usar TSA (não recomendado em produção)
-tsa_url: ""
+# ITI ICP-Brasil (gratuito, reconhecido pela cadeia ICP-Brasil)
+tsa_url: "http://timestamp.iti.gov.br"
 
 # URL da API do portal BR-UTM para registro automático dos manifestos
 # Deixe vazio para operar apenas localmente (sem registro remoto)

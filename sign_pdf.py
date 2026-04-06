@@ -97,6 +97,17 @@ def generate_self_signed_cert(
     return key_path, cert_path
 
 
+def _try_build_timestamper(tsa_url: str) -> Optional[HTTPTimeStamper]:
+    """Verifica conectividade básica com a TSA antes de usá-la."""
+    try:
+        import urllib.request
+        urllib.request.urlopen(tsa_url, timeout=5)
+    except Exception:
+        # TSA inacessível — sinaliza para o chamador usar fallback
+        return None
+    return HTTPTimeStamper(tsa_url)
+
+
 def sign_pdf(
     pdf_path: Path,
     signed_path: Path,
@@ -108,6 +119,7 @@ def sign_pdf(
     """Assina digitalmente um PDF e retorna o SHA-256 do arquivo assinado.
 
     O campo de assinatura é inserido na primeira página (canto inferior esquerdo).
+    Se tsa_url for fornecida mas inacessível, assina sem carimbo de tempo (fallback).
     Para produção, carregue key_path/cert_path de um HSM ou token ICP-Brasil.
     """
     if cert_dir is None:
@@ -120,7 +132,17 @@ def sign_pdf(
         cert_file=str(cert_path),
     )
 
-    timestamper = HTTPTimeStamper(tsa_url) if tsa_url else None
+    timestamper: Optional[HTTPTimeStamper] = None
+    if tsa_url:
+        timestamper = _try_build_timestamper(tsa_url)
+        if timestamper is None:
+            print(
+                f"  [AVISO] TSA '{tsa_url}' inacessível — assinando sem carimbo de tempo.",
+                file=sys.stderr,
+            )
+        else:
+            print(f"  [TSA]  Carimbo de tempo ITI ativado: {tsa_url}", file=sys.stderr)
+
     signed_path.parent.mkdir(parents=True, exist_ok=True)
 
     with open(pdf_path, "rb") as inf:
