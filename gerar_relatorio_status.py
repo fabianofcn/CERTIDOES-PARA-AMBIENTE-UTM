@@ -75,25 +75,25 @@ FEATURES = [
      "partial", True,  ["Acesso à internet (http://timestamp.iti.gov.br)"],
      "TSA configurada em config.yaml (tsa_url). Fallback gracioso implementado: se inacessível, assina sem carimbo sem travar. Em ambiente com internet, carimbo RFC 3161 é embutido no PDF."),
 
-    (12, "BR-UTM Lab", "Token de autenticação na chamada à API / portal",
-     "partial", True,  None,
-     "URL base configurada. Token não implementado — apenas --verification-base-url existe. Necessário para validar a origem da requisição."),
+    (12, "BR-UTM Lab", "Token de autenticação na chamada ao gerador",
+     "done",    None,  None,
+     "validate_token() em gerar.py compara --token com auth_token no config.yaml. Aborta com exit(3) se inválido. Token vazio desativa a verificação (acesso livre por padrão)."),
 
     (13, "BR-UTM Lab", "output2.xml — XML intermediário enriquecido com metadados",
-     "partial", True,  None,
-     "Os dados de metadados são incorporados diretamente nos documentos DOCX/PDF. Não é gerado um XML enriquecido intermediário como previsto no diagrama."),
+     "done",    None,  None,
+     "enrich_xml() em gerar.py insere elemento <br-utm-metadata> no XML original com: uss_nome, uss_id, ambiente, escopo, norma_perfil, execution_uuid e emitido_em. Salvo como {stem}_output2.xml em outputs/."),
 
-    (14, "BR-UTM Lab", "BD Relatórios — persistência em banco de dados",
-     "missing", True,  None,
-     "Apenas JSON local gerado (--out-json). Sem banco de dados consultável. Necessário para o fluxo de verificação da Zona UTM."),
+    (14, "BR-UTM Lab", "BD Relatórios — persistência em banco de dados SQLite",
+     "done",    None,  None,
+     "Módulo db_reporter.py com SQLite (stdlib). Tabelas: certidoes e reprovacoes. Chamado ao final do passo 3 em gerar.py. CLI de consulta: python db_reporter.py --list | --cert | --codigo | --uuid."),
 
     (15, "Zona UTM",   "Checar Informações — endpoint de verificação de certidão",
-     "missing", True,  ["BD Relatórios (item 14)"],
-     "Não existe endpoint REST ou rotina de verificação. A URL de verificação é gerada mas não tem servidor por trás. Depende do BD Relatórios para consulta."),
+     "done",    None,  None,
+     "Módulo verifier.py com Flask. Endpoints: GET /verificar?certidao=&codigo= (valida autenticidade), GET /status/<cert_number> (status completo + dados reprovação), GET /certidoes (listagem admin). Inicia com: python verifier.py."),
 
     (16, "Zona UTM",   "Resultado REPROVADO — fluxo 'Software Inválido'",
-     "partial", True,  None,
-     "O campo resultado_final: REPROVADO é gerado localmente quando há falhas. Porém o fluxo na Zona UTM (rejeição formal, notificação) não está implementado."),
+     "done",    None,  None,
+     "_build_reprovacao_notificacao() em gerar.py gera notificacao_reprovacao_<uuid>.json com: lista de não-conformidades, mensagem formal, próximos passos. Registrado em tabela reprovacoes do SQLite via register_reprovacao()."),
 
     (17, "Zona UTM",   "Resultado APROVADO — Selecionar Área DASA",
      "missing", False, ["URL da API DASA", "Credenciais/token DASA", "Mapeamento escopo → código de área DASA"],
@@ -214,7 +214,8 @@ def build_status_report(out_docx: Path):
 
     # Data / referência
     _para(doc, f"Data de emissão: {datetime.now().strftime('%d/%m/%Y %H:%M')}   |   "
-               f"Referência: generate_br_utm_certidao_v4.py + gerar.py + sign_pdf.py",
+               f"Versão: Fase 1 implementada   |   "
+               f"Referência: generate_br_utm_certidao_v4.py + gerar.py + sign_pdf.py + db_reporter.py + verifier.py",
           size=9.0, color="666666", align="center")
     doc.add_paragraph("")
 
@@ -352,44 +353,49 @@ def build_status_report(out_docx: Path):
         _run(row[3], f[6], size=8.5)
 
     # ── 5. Pode implementar agora ─────────────────────────────────────────────
-    _section(doc, f"5. PODE IMPLEMENTAR AGORA — SEM DEPENDÊNCIAS EXTERNAS ({len(pode_agora)} features)")
-    _para(doc, "Estas funcionalidades podem ser codificadas imediatamente usando apenas as bibliotecas já instaladas "
-               "no projeto. Nenhum dado externo, credencial ou API de terceiros é necessário.",
-          size=10.0, color="444444", space_after=6)
+    if pode_agora:
+        _section(doc, f"5. PODE IMPLEMENTAR AGORA — SEM DEPENDÊNCIAS EXTERNAS ({len(pode_agora)} features)")
+        _para(doc, "Estas funcionalidades podem ser codificadas imediatamente usando apenas as bibliotecas já instaladas "
+                   "no projeto. Nenhum dado externo, credencial ou API de terceiros é necessário.",
+              size=10.0, color="444444", space_after=6)
 
-    t_now = doc.add_table(rows=1, cols=3)
-    t_now.style = "Table Grid"
-    t_now.alignment = WD_TABLE_ALIGNMENT.CENTER
-    t_now.autofit = False
-    nw = [Cm(0.8), Cm(5.5), Cm(10.7)]
-    for i, h in enumerate(["#", "Feature", "O que implementar"]):
-        t_now.rows[0].cells[i].width = nw[i]
-        _shade(t_now.rows[0].cells[i], "1A3A5C")
-        _run(t_now.rows[0].cells[i], h, bold=True, size=9.0, color="FFFFFF", align="center")
+        t_now = doc.add_table(rows=1, cols=3)
+        t_now.style = "Table Grid"
+        t_now.alignment = WD_TABLE_ALIGNMENT.CENTER
+        t_now.autofit = False
+        nw = [Cm(0.8), Cm(5.5), Cm(10.7)]
+        for i, h in enumerate(["#", "Feature", "O que implementar"]):
+            t_now.rows[0].cells[i].width = nw[i]
+            _shade(t_now.rows[0].cells[i], "1A3A5C")
+            _run(t_now.rows[0].cells[i], h, bold=True, size=9.0, color="FFFFFF", align="center")
 
-    impl_detail = {
-        12: "Adicionar --token ao CLI. Criar validate_token() que compara com valor em config.yaml. Abortar com erro se inválido.",
-        13: "Criar enrich_xml() que lê o XML original e insere elemento <company-metadata> com os dados da empresa. Salvar como output2.xml.",
-        14: "Criar módulo db_reporter.py com SQLite. Tabela certidoes com: cert_number, public_code, uss_nome, resultado, sha256, json_manifest. Chamar ao final de create_dual_issue().",
-        15: "Criar verifier.py + endpoint Flask GET /verificar?certidao=...&codigo=... que consulta o SQLite, verifica public_code e retorna JSON de validade.",
-        16: "Expandir o fluxo de resultado REPROVADO: gerar notificação formal, registrar em BD, expor via endpoint /status/<cert_number>.",
-    }
+        for f in pode_agora:
+            row = t_now.add_row().cells
+            for i in range(3):
+                row[i].width = nw[i]
+                _shade(row[i], "EFF6FF")
+            _run(row[0], str(f[0]), size=9.0, align="center")
+            _run(row[1], f[2], bold=True, size=9.0)
+            _run(row[2], f[6], size=8.5)
 
-    for f in pode_agora:
-        row = t_now.add_row().cells
-        for i in range(3):
-            row[i].width = nw[i]
-            _shade(row[i], "EFF6FF")
-        _run(row[0], str(f[0]), size=9.0, align="center")
-        _run(row[1], f[2], bold=True, size=9.0)
-        _run(row[2], impl_detail.get(f[0], f[6]), size=8.5)
+        doc.add_paragraph("")
+    else:
+        _section(doc, "5. PODE IMPLEMENTAR AGORA — FASE 1 CONCLUÍDA ✅")
+        _para(doc,
+              "Todas as funcionalidades da Fase 1 foram implementadas com sucesso. "
+              "Nenhuma feature pendente sem dependências externas.",
+              size=10.0, color="0C5E2A", space_after=6)
+        _para(doc,
+              "Novos módulos criados nesta fase:\n"
+              "  •  db_reporter.py    — persistência SQLite (tabelas certidoes + reprovacoes)\n"
+              "  •  verifier.py       — servidor Flask com endpoints /verificar, /status, /certidoes\n"
+              "Funções adicionadas em gerar.py:\n"
+              "  •  validate_token()                — autenticação por token\n"
+              "  •  enrich_xml()                    — geração de output2.xml\n"
+              "  •  _build_reprovacao_notificacao() — fluxo formal REPROVADO",
+              size=9.0, color="333333", space_after=4)
 
     doc.add_paragraph("")
-    _para(doc,
-          "Dependências Python já instaladas que cobrem todos os itens acima:\n"
-          "  •  sqlite3 (stdlib Python)   •  flask>=3.0.0 (já em requirements.txt via requests)   "
-          "  •  xml.etree.ElementTree (stdlib)   •  cryptography>=41.0.0 (já instalada)",
-          size=9.0, color="555555", space_after=4)
 
     # ── 6. Tem dependências externas ─────────────────────────────────────────
     _section(doc, f"6. DEPENDÊNCIAS EXTERNAS — {len(tem_dep)} features bloqueadas ou condicionais")
@@ -465,12 +471,12 @@ def build_status_report(out_docx: Path):
     _section(doc, "7. ROADMAP SUGERIDO DE IMPLEMENTAÇÃO")
 
     roadmap = [
-        ("Fase 1\n(Imediata)",      "SEM dependências externas",
-         "1. Token de autenticação simples\n"
-         "2. output2.xml enriquecido com metadados\n"
-         "3. BD Relatórios (SQLite)\n"
-         "4. Endpoint de verificação Flask (Zona UTM)\n"
-         "5. Fluxo formal de Software Inválido",
+        ("Fase 1\n(Concluída)",  "SEM dependências externas",
+         "✅ 1. Token de autenticação simples\n"
+         "✅ 2. output2.xml enriquecido com metadados\n"
+         "✅ 3. BD Relatórios (SQLite)\n"
+         "✅ 4. Endpoint de verificação Flask (Zona UTM)\n"
+         "✅ 5. Fluxo formal de Software Inválido",
          "EBF5EB", "0C5E2A"),
         ("Fase 2\n(Com internet)", "Requer acesso à internet",
          "6. TSA ITI (já configurado — ativar em ambiente com internet)\n"

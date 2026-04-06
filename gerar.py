@@ -20,6 +20,8 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
+import xml.etree.ElementTree as ET
+
 import yaml
 from cryptography.hazmat.primitives import hashes as crypto_hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding as asym_padding
@@ -29,6 +31,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from generate_br_utm_certidao_v4 import create_dual_issue  # noqa: E402
 from sign_pdf import sign_pdf  # noqa: E402
+from db_reporter import register_certidao, register_reprovacao  # noqa: E402
 
 CONFIG_PATH = Path(__file__).parent / "config.yaml"
 BANNER = """
@@ -100,6 +103,100 @@ def _register_portal(portal_url: str, manifesto: dict) -> bool:
         return False
 
 
+def validate_token(provided: str | None, expected: str | None) -> None:
+    """Verifica token de autenticação. Aborta se inválido."""
+    if not expected:          # token não configurado — acesso livre
+        return
+    if provided != expected:
+        print(
+            "\nERRO: Token de autenticação inválido.\n"
+            "  Passe o valor correto com --token <TOKEN>\n"
+            "  Configure o token em config.yaml (campo auth_token).",
+            file=sys.stderr,
+        )
+        raise SystemExit(3)
+
+
+def enrich_xml(
+    xml_path: Path,
+    out_path: Path,
+    uss_nome: str,
+    uss_id: str,
+    ambiente: str,
+    escopo: str,
+    norma_perfil: str,
+    execution_uuid: str,
+) -> Path:
+    """Gera output2.xml — cópia do XML original enriquecida com metadados da empresa."""
+    tree = ET.parse(xml_path)
+    root = tree.getroot()
+
+    meta = ET.SubElement(root, "br-utm-metadata")
+    ET.SubElement(meta, "uss_nome").text = uss_nome
+    ET.SubElement(meta, "uss_id").text = uss_id
+    ET.SubElement(meta, "ambiente").text = ambiente
+    ET.SubElement(meta, "escopo").text = escopo
+    ET.SubElement(meta, "norma_perfil").text = norma_perfil
+    ET.SubElement(meta, "execution_uuid").text = execution_uuid
+    ET.SubElement(meta, "emitido_em").text = (
+        datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S") + "Z"
+    )
+
+    ET.indent(tree, space="  ")
+    tree.write(str(out_path), encoding="unicode", xml_declaration=True)
+    return out_path
+
+
+def _build_reprovacao_notificacao(
+    execution_uuid: str,
+    cert_number: str,
+    public_code: str,
+    uss_nome: str,
+    uss_id: str,
+    result: dict,
+) -> dict:
+    """Constrói o documento formal de notificação de reprovão."""
+    failed_tests = result.get("failed_tests", [])
+    summary = result.get("summary", {})
+    return {
+        "schema_version": "1.0",
+        "tipo_documento": "NOTIFICACAO_REPROVACAO",
+        "execution_uuid": execution_uuid,
+        "emitido_em": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S") + "Z",
+        "uss_id": uss_id,
+        "uss_nome": uss_nome,
+        "certidao_numero": cert_number,
+        "codigo_publico_autenticidade": public_code,
+        "resultado_final": "REPROVADO",
+        "sumario": {
+            "total_testes":      summary.get("total", 0),
+            "testes_aprovados":  summary.get("pass", 0),
+            "testes_reprovados": summary.get("fail", 0),
+            "testes_pulados":    summary.get("skip", 0),
+        },
+        "nao_conformidades": [
+            {
+                "id": t.get("id"),
+                "nome": t.get("name"),
+                "mensagem": t.get("message") or "Teste falhou sem mensagem de erro",
+            }
+            for t in failed_tests
+        ],
+        "mensagem_formal": (
+            f"O USS '{uss_nome}' (ID: {uss_id}) não atingiu os critérios mínimos de "
+            f"conformidade exigidos. Foram identificadas "
+            f"{result.get('summary', {}).get('fail', 0)} não-conformidade(s) nos testes automatizados. "
+            "O provedor deve corrigir as falhas apontadas e submeter nova avaliação."
+        ),
+        "proximos_passos": [
+            "Revisar as não-conformidades listadas neste documento.",
+            "Corrigir os defeitos no software USS identificados.",
+            "Executar nova bateria de testes com o Robot Framework.",
+            "Submeter o novo output.xml para uma nova emissão de certidão.",
+        ],
+    }
+
+
 def main() -> int:
     cfg = load_config()
 
@@ -141,10 +238,15 @@ def main() -> int:
     ap.add_argument("--portal-api-url",
                     default=cfg.get("portal_api_url"),
                     help="URL da API do portal BR-UTM para registro automático")
+    ap.add_argument("--token",
+                    default=cfg.get("auth_token") or None,
+                    help="Token de autenticação (deve coincidir com auth_token em config.yaml)")
 
     args = ap.parse_args()
 
-    # ── Validações ──────────────────────────────────────────────
+    # ── Validações ───────────────────────────────────────────────────────────
+    validate_token(args.token, cfg.get("auth_token") or None)
+
     xml_path = Path(args.xml)
     if not xml_path.exists():
         print(f"\nERRO: Arquivo XML não encontrado: {xml_path}", file=sys.stderr)
@@ -200,6 +302,16 @@ def main() -> int:
     print(f"  [OK] Certidão PDF:          {cert_pdf}")
     print(f"  [OK] Relatório Técnico PDF: {report_pdf}")
 
+    # ── output2.xml enriquecido ──────────────────────────────────
+    xml2_path = out_dir / f"{stem}_output2.xml"
+    enrich_xml(
+        xml_path, xml2_path,
+        uss_nome=args.uss_nome, uss_id=args.uss_id,
+        ambiente=args.ambiente, escopo=args.escopo,
+        norma_perfil=args.norma_perfil, execution_uuid=execution_uuid,
+    )
+    print(f"  [OK] XML enriquecido (output2): {xml2_path.name}")
+
     # ── Etapa 2: Assinatura digital ─────────────────────────────
     cert_signed_pdf   = out_dir / f"{stem}_certidao_ASSINADA.pdf"
     report_signed_pdf = out_dir / f"{stem}_relatorio_tecnico_ASSINADO.pdf"
@@ -249,6 +361,48 @@ def main() -> int:
     result["execution_uuid"] = execution_uuid
     result["manifesto_path"] = str(manifesto_path)
     out_json.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    # ── BD Relatórios (SQLite) ─────────────────────────────────────
+    rowid = register_certidao(
+        exec_uuid=execution_uuid,
+        cert_number=result["certidao_numero"],
+        public_code=result["codigo_publico_autenticidade"],
+        uss_nome=args.uss_nome,
+        uss_id=args.uss_id,
+        resultado=result["resultado_final"],
+        xml_sha256=result["xml_sha256"],
+        cert_sha256=result.get("cert_sha256_assinado"),
+        report_sha256=result.get("report_sha256_assinado"),
+        manifesto_path=str(manifesto_path),
+        xml2_path=str(xml2_path),
+    )
+    if rowid:
+        print(f"  [OK]  Certidão registrada no BD SQLite (rowid={rowid})")
+    else:
+        print(f"  [INFO] Certidão já existia no BD (exec_uuid duplicado) — ignorado")
+
+    # ── Fluxo formal Software Inválido (REPROVADO) ──────────────────
+    if result["resultado_final"] == "REPROVADO":
+        notif = _build_reprovacao_notificacao(
+            execution_uuid=execution_uuid,
+            cert_number=result["certidao_numero"],
+            public_code=result["codigo_publico_autenticidade"],
+            uss_nome=args.uss_nome,
+            uss_id=args.uss_id,
+            result=result,
+        )
+        notif_path = out_dir / f"notificacao_reprovacao_{execution_uuid}.json"
+        notif_path.write_text(json.dumps(notif, ensure_ascii=False, indent=2), encoding="utf-8")
+        register_reprovacao(
+            exec_uuid=execution_uuid,
+            cert_number=result["certidao_numero"],
+            uss_nome=args.uss_nome,
+            uss_id=args.uss_id,
+            testes_falhos=result.get("summary", {}).get("fail", 0),
+            notificacao_path=str(notif_path),
+        )
+        print(f"  [REPROVADO] Notificação formal gerada: {notif_path.name}")
+        print(f"  [REPROVADO] Registrado no BD de reprovãoções")
 
     # ── Etapa 4: Resumo ──────────────────────────────────────────
     print("\n[ 4/4 ] ══════════ RESUMO FINAL ══════════")

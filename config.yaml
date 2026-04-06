@@ -27,3 +27,8 @@ tsa_url: "http://timestamp.iti.gov.br"
 # URL da API do portal BR-UTM para registro automático dos manifestos
 # Deixe vazio para operar apenas localmente (sem registro remoto)
 portal_api_url: ""
+
+# Token de autenticação para uso do gerador
+# Se preenchido, o argumento --token deve ser passado com o mesmo valor
+# Deixe vazio para desabilitar a verificação de token
+auth_token: ""

@@ -19,3 +19,6 @@ PyYAML>=6.0
 
 # Registro no portal BR-UTM (HTTP)
 requests>=2.31.0
+
+# Endpoint de verificação de certidões (Zona UTM)
+flask>=3.0.0
