@@ -2,6 +2,8 @@
 
 Gera automaticamente **Certidão Oficial de Conformidade USS** e **Relatório Técnico de Avaliação** a partir de arquivos `output.xml` do Robot Framework, com **assinatura digital** embutida nos PDFs (PAdES).
 
+> **Relação com o [br-utm-certifier](https://github.com/fabianofcn/br-utm-certifier):** existe uma reescrita modular deste projeto, organizada como pacote Python com motor de decisão configurável. Os dois repositórios coexistem por ora; avalie qual deles será o sistema de referência para novos desenvolvimentos, para evitar manutenção duplicada.
+
 ---
 
 ## Estrutura do Projeto
