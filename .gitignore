@@ -9,6 +9,7 @@ __pycache__/
 
 # Certificados e chaves privadas (NUNCA subir para repositório público)
 certs/signing_key.pem
+certs/signing_cert.pem
 certs/*.key
 certs/*.pfx
 certs/*.p12
