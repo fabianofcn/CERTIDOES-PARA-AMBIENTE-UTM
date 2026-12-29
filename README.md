@@ -138,3 +138,27 @@ sign_pdf()                  ← Assina digitalmente (PAdES) → SHA-256
     ▼
 resultado.json              ← Metadados completos com hashes de auditoria
 ```
+
+---
+
+## Citação
+
+Se este projeto for utilizado em trabalhos, relatórios, pesquisas ou sistemas derivados, cite o repositório no GitHub:
+
+```
+Nogueira, Fabiano da Cruz. BR-UTM Certidão v4 — Gerador de Certidão e Relatório
+Técnico USS com Assinatura Digital. GitHub, 2026.
+Disponível em: https://github.com/fabianofcn/br-utm-certidao
+```
+
+BibTeX:
+```bibtex
+@software{nogueira2026brutmcertidao,
+  author  = {Nogueira, Fabiano da Cruz},
+  title   = {BR-UTM Certidão v4 — Gerador de Certidão e Relatório Técnico USS com Assinatura Digital},
+  year    = {2026},
+  publisher = {GitHub},
+  url     = {https://github.com/fabianofcn/br-utm-certidao}
+}
+```
+
